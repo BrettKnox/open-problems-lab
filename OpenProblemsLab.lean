@@ -5,6 +5,7 @@ import OpenProblemsLab.TauTrajectories
 import OpenProblemsLab.Superpermutations
 import OpenProblemsLab.Antimagic
 import OpenProblemsLab.GracefulTrees
+import OpenProblemsLab.GracefulShift
 import OpenProblemsLab.VanDerWaerden
 import OpenProblemsLab.OddCovering
 import OpenProblemsLab.DistinctSubsetSums
