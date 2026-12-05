@@ -4,6 +4,7 @@ import Mathlib.Combinatorics.SimpleGraph.Star
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Data.Nat.Dist
+import Mathlib.Data.Int.NatAbs
 import Mathlib.Data.Set.Function
 import Mathlib.Order.Interval.Set.Defs
 import OpenProblemsLab.StarFacts
@@ -188,10 +189,12 @@ private lemma zig_injective {m : ℕ} : Function.Injective (zig m) := by
     have h2b : 2 * r = b.val - 1 := by omega
     omega
 
-/-- **Paths are graceful** — the zigzag labeling. Together with
-`pathGraph_connected` and acyclicity this is a second infinite family
-witnessing the Ringel–Kotzig conjecture. -/
-theorem isGraceful_pathGraph {m : ℕ} : IsGraceful (pathGraph (m + 1)) := by
+/-- The zigzag function itself witnesses the path's graceful labeling. -/
+theorem zig_graceful {m : ℕ} :
+    Function.Injective (zig m) ∧
+    (∀ v, zig m v ≤ (pathGraph (m + 1)).edgeFinset.card) ∧
+    Set.BijOn (edgeLabel (zig m)) (pathGraph (m + 1)).edgeSet
+      (Set.Icc 1 (pathGraph (m + 1)).edgeFinset.card) := by
   classical
   have hcard : (pathGraph (m + 1)).edgeFinset.card = m := by
     rw [pathGraph_edgeFinset, Finset.card_image_of_injective _ pathEdge_injective,
@@ -200,7 +203,7 @@ theorem isGraceful_pathGraph {m : ℕ} : IsGraceful (pathGraph (m + 1)) := by
     intro i
     have := zig_step (m := m) i.val i.isLt (by omega) (by omega)
     simpa [edgeLabel, pathEdge] using this
-  refine ⟨zig m, zig_injective, ?_, ?_⟩
+  refine ⟨zig_injective, ?_, ?_⟩
   · intro v
     rw [hcard]
     exact zig_le v
@@ -229,6 +232,65 @@ theorem isGraceful_pathGraph {m : ℕ} : IsGraceful (pathGraph (m + 1)) := by
       · rw [hlab]
         show m - (m - k) = k
         omega
+
+/-- **Paths are graceful** — the zigzag labeling. Together with
+`pathGraph_connected` and acyclicity this is a second infinite family
+witnessing the Ringel–Kotzig conjecture. -/
+theorem isGraceful_pathGraph {m : ℕ} : IsGraceful (pathGraph (m + 1)) :=
+  ⟨zig m, zig_graceful⟩
+
+/-! ### The boundary of the path's α-labeling
+
+Rosa's path labeling, recorded by C. Barrientos in *Alpha graphs with
+different pendent paths* (2020), Lemma 2.1, uses `m + 1` vertices. With
+vertices numbered from zero, its low labels occur at the even positions.
+-/
+
+/-- The low side of the zigzag labeling consists precisely of the even vertices. -/
+theorem zig_le_half_iff (m : ℕ) (u : Fin (m + 1)) :
+    zig m u ≤ m / 2 ↔ u.val % 2 = 0 := by
+  have hu := u.isLt
+  unfold zig
+  split <;> omega
+
+/-- Every path edge crosses the boundary `⌊m / 2⌋`, including vacuously when `m = 0`. -/
+theorem zig_edge_crosses_half {m : ℕ} {u v : Fin (m + 1)}
+    (h : (pathGraph (m + 1)).Adj u v) :
+    (zig m u ≤ m / 2 ∧ m / 2 < zig m v) ∨ (zig m v ≤ m / 2 ∧ m / 2 < zig m u) := by
+  have hu := zig_le_half_iff m u
+  have hv := zig_le_half_iff m v
+  rcases pathGraph_adj.mp h with h | h <;> omega
+
+private theorem absDiff_comm (x y : ℕ) :
+    ((x : ℤ) - y).natAbs = ((y : ℤ) - x).natAbs := by
+  rw [← Int.natAbs_neg, neg_sub]
+
+/-- The edge weight in the integer-absolute-difference formulation used by
+Formal Conjectures, evaluated on the *same* labeling as `edgeLabel`. -/
+private theorem edgeLabel_eq_abs {V : Type} (f : V → ℕ) (e : Sym2 V) :
+    edgeLabel f e = e.lift ⟨fun u v => ((f u : ℤ) - f v).natAbs,
+      fun u v => absDiff_comm (f u) (f v)⟩ := by
+  refine e.ind fun a b => ?_
+  change Nat.dist (f a) (f b) = ((f a : ℤ) - f b).natAbs
+  rcases le_total (f a) (f b) with h | h
+  · rw [Nat.dist_eq_sub_of_le h, Int.natAbs_natCast_sub_natCast_of_le h]
+  · rw [Nat.dist_eq_sub_of_le_right h, Int.natAbs_natCast_sub_natCast_of_ge h]
+
+/-- Barrientos, Lemma 2.1 (after Rosa). The fixed witness satisfies the three
+graceful-label conditions of Formal Conjectures and the α-boundary condition. -/
+theorem zig_pathGraph_alpha (m : ℕ) :
+    let G := pathGraph (m + 1)
+    let f := zig m
+    Function.Injective f ∧ (∀ v, f v ≤ G.edgeFinset.card) ∧
+    G.edgeFinset.image (fun e => e.lift ⟨fun u v => ((f u : ℤ) - f v).natAbs,
+      fun u v => absDiff_comm (f u) (f v)⟩) = Finset.Icc 1 G.edgeFinset.card ∧
+    ∀ u v, G.Adj u v → (f u ≤ m / 2 ∧ m / 2 < f v) ∨ (f v ≤ m / 2 ∧ m / 2 < f u) := by
+  classical
+  obtain ⟨hinj, hle, hbij⟩ := zig_graceful (m := m)
+  refine ⟨hinj, hle, ?_, fun _ _ h => zig_edge_crosses_half h⟩
+  simp only [← edgeLabel_eq_abs]
+  apply Finset.coe_injective
+  simpa only [Finset.coe_image, SimpleGraph.coe_edgeFinset, Finset.coe_Icc] using hbij.image_eq
 
 /-- Stars witness the conjecture: a genuine tree family, graceful. -/
 theorem starGraph_isTree_and_graceful :
