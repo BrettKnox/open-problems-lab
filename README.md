@@ -103,6 +103,8 @@ that needs the defect machinery rather than enumeration. Iraids et al. tabulated
 
 ### 2. Separating words
 
+**Human-readable proof:** [proofs/separating-words-block-shift.md](proofs/separating-words-block-shift.md).
+
 In [SeparatingWords.lean](OpenProblemsLab/SeparatingWords.lean). No `sorry`; standard axioms
 only (`#print axioms` for every public theorem, saved 2026-09-13 in
 [axioms.txt](computations/separating_words/axioms.txt)).
@@ -388,37 +390,9 @@ exceed the remainder), and therefore has **at least 3 distinct prime factors**
 (`three_le_card_primeFactors_of_lehmer`). The published ladder continues to ω(n) ≥ 14
 (Cohen–Hagis 1980), which is computation-heavy; formalizing further rungs is queued.
 
-### 9. Odd covering systems
-
-In [OddCovering.lean](OpenProblemsLab/OddCovering.lean) (no `sorry`, standard axioms):
-**the finite-check reduction** `isCovering_of_covers_period` — a system whose moduli divide a
-period L covers ℤ iff it covers {0,…,L−1} — which is the formal warrant behind every
-computational verification or search over covering systems (including the planned OC-2
-shape search). Applied to the textbook five-congruence system {0(2), 0(3), 1(4), 5(6),
-7(12)}: covers ℤ by a kernel `decide` over its period 12 (`classic_isCovering`), and, as
-Erdős's conjecture demands of every covering system, it is not odd (`classic_not_odd`).
-
-**Computationally** ([computations/odd_covering/](computations/odd_covering/), log in
-[RESULTS.md](computations/odd_covering/RESULTS.md)): a rigorous density screen —
-a covering needs Σ1/mᵢ ≥ 1, so a shape whose odd divisors fall short is dead with no search
-— **kills 97.5% of admissible shapes up to L = 200,000** (15,165 of 15,556), leaving 391
-that need real structure. The survivors are strikingly marginal: the tightest, L = 32,445,
-clears the threshold with density **1.0002**. Two gates here caught wrong assertions of
-mine, and both corrections are the interesting content: odd moduli 3..15 already reach
-density 1.0218, so density is *satisfiable* and not the obstruction; the real obstruction is
-CRT overlap (for {3,5,15} the naive 5+3+1 = 9 residues is unreachable — the true maximum is
-8, because the mod-3 and mod-5 classes must meet).
-
-The survivors were then handed to a SAT solver, where UNSAT at a shape *proves* no odd
-covering has that lcm. Over all admissible L ≤ 20,000 (3 h 34 m): 1,513 shapes killed by
-density, **2 proved impossible by SAT** (L = 945 and 2205), 41 undecided at a 2×10⁶ conflict
-budget, and **no covering system found**. So any odd covering with lcm ≤ 20,000 must have its
-lcm among 41 named values — a narrowing from 1,556, not a resolution, and the log says which
-41. Two fixes made even that possible: a linear (not pairwise-quadratic) at-most-one
-encoding, and exploiting translation symmetry to fix one modulus's class, which took the
-smallest survivor from unsolved-after-400 s to UNSAT in 47 s.
-
 ### 9. Odd covering systems (Erdős #7)
+
+**Human-readable proof:** [proofs/odd-covering-forced-overlap.md](proofs/odd-covering-forced-overlap.md).
 
 **No odd covering system has lcm at most 10⁶.** 1,996 candidate lcms, 49 seconds,
 **zero search** — no SAT solver, no literature input, exact rational arithmetic. The
@@ -498,6 +472,36 @@ chosen. The remaining looseness is on *mixed* moduli (15, 45, 105, …) — prim
 towers are already handled exactly — so closing them wants a different argument, not a
 tuned one.
 
+#### Earlier passes: density screen and SAT (superseded by the screen above)
+
+In [OddCovering.lean](OpenProblemsLab/OddCovering.lean) (no `sorry`, standard axioms):
+**the finite-check reduction** `isCovering_of_covers_period` — a system whose moduli divide a
+period L covers ℤ iff it covers {0,…,L−1} — which is the formal warrant behind every
+computational verification or search over covering systems (including the planned OC-2
+shape search). Applied to the textbook five-congruence system {0(2), 0(3), 1(4), 5(6),
+7(12)}: covers ℤ by a kernel `decide` over its period 12 (`classic_isCovering`), and, as
+Erdős's conjecture demands of every covering system, it is not odd (`classic_not_odd`).
+
+**Computationally** ([computations/odd_covering/](computations/odd_covering/), log in
+[RESULTS.md](computations/odd_covering/RESULTS.md)): a rigorous density screen —
+a covering needs Σ1/mᵢ ≥ 1, so a shape whose odd divisors fall short is dead with no search
+— **kills 97.5% of admissible shapes up to L = 200,000** (15,165 of 15,556), leaving 391
+that need real structure. The survivors are strikingly marginal: the tightest, L = 32,445,
+clears the threshold with density **1.0002**. Two gates here caught wrong assertions of
+mine, and both corrections are the interesting content: odd moduli 3..15 already reach
+density 1.0218, so density is *satisfiable* and not the obstruction; the real obstruction is
+CRT overlap (for {3,5,15} the naive 5+3+1 = 9 residues is unreachable — the true maximum is
+8, because the mod-3 and mod-5 classes must meet).
+
+The survivors were then handed to a SAT solver, where UNSAT at a shape *proves* no odd
+covering has that lcm. Over all admissible L ≤ 20,000 (3 h 34 m): 1,513 shapes killed by
+density, **2 proved impossible by SAT** (L = 945 and 2205), 41 undecided at a 2×10⁶ conflict
+budget, and **no covering system found**. So any odd covering with lcm ≤ 20,000 must have its
+lcm among 41 named values — a narrowing from 1,556, not a resolution, and the log says which
+41. Two fixes made even that possible: a linear (not pairwise-quadratic) at-most-one
+encoding, and exploiting translation symmetry to fix one modulus's class, which took the
+smallest survivor from unsolved-after-400 s to UNSAT in 47 s.
+
 ### 10. Distinct subset sums
 
 **The Conway–Guy construction is verified exactly** ([computations/subset_sums/](computations/subset_sums/),
@@ -513,6 +517,8 @@ that the trivial powers-of-two construction is beaten by a factor ~1.9 (one `nat
 counting 65536 sums; independently verified in Python).
 
 ### 11. Erdős–Moser
+
+**Human-readable proof:** [proofs/erdos-moser-odd-k.md](proofs/erdos-moser-odd-k.md).
 
 **The k = 1 case is completely proved in Lean** (`k_eq_one_case` in
 [ErdosMoser.lean](OpenProblemsLab/ErdosMoser.lean), axiom-clean): 1 + 2 + ⋯ + (m−1) = m

@@ -56,3 +56,43 @@ session plan; criteria are restated here at completion time.
 
 Cycle 1 order: 3 → 4 → 5 → 8 → 6 → 7 → 12 → 9 → 10 → 11, IC/SW passes interleaved as
 background permits. Cycle 2 = all [FORGE] under credits. Cycle 3 = re-verify, promote, repeat.
+
+## Session report 2026-12-14
+
+Proved and kernel-checked this session:
+
+* **EM-1 (Erdős–Moser, odd k) closed.** `no_solution_odd`: for every odd k >= 2
+  there is no solution with m >= 2. Second reflection i <-> (m-1)-i gives
+  (m-1) | 2S alongside m | 2S; coprimality forces m-1 | 2, so m <= 3, and both
+  survivors fail. Moser's 1953 result; the formalization looks new.
+* **OC-4/5/6 (odd covering).** Screen with no free choices in it: no odd
+  covering has lcm <= 10^6 (1,996 candidates, 49 s, zero search). Closed form
+  gives infinite families (no lcm of the form 3^a 5^b 7^c 13^d) and a proven
+  ceiling at prime support {3,5,7,11}, which explains the twelve survivors
+  below 10^7. Engine formalized: `card_inter_coprime`,
+  `card_le_sum_sub_overlap`, `not_covers_of_budget_lt`.
+* **SW-5/6 (separating words).** DESW 2011 Theorem 1 re-derived (attributed,
+  not claimed) and formalized: `iterate_eq_add_of_card_le`,
+  `not_separates_block_shift`, `not_suffStates_five_68`. Tightness on all four
+  known N(k) values gives the conjecture N(k) = 2k-3+lcm(1..k), so N(5) = 67.
+
+Writeups now in `proofs/`, linked from the README sections:
+
+| file | result |
+|---|---|
+| `proofs/erdos-moser-odd-k.md` | odd exponents settled |
+| `proofs/odd-covering-forced-overlap.md` | coprime overlap, lcm <= 10^6 |
+| `proofs/separating-words-block-shift.md` | block shift, N(k) conjecture |
+
+Needs Brett's decision before any outside channel (OEIS, erdosproblems, arXiv,
+wukoric.com): the N(k) tightness conjecture, the odd-covering lcm <= 10^6
+result, and the infinite families. Each is already in the README, which went
+in before this flag; nothing has gone anywhere else.
+
+Also fixed: README had two sections headed "9. Odd covering systems". The
+older one is now a subsection under the current result.
+
+Next pass: VW-2 (W(2,7) lower bound) is the only non-FORGE attack pass left;
+AM cycles is a stretch family. Everything else is FORGE-deferred compute or a
+documented barrier.
+
